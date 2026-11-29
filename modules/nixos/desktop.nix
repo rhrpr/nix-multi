@@ -17,10 +17,9 @@ let
 in
 {
   imports = [
-    # Import Hyprland module if selected
-  ]
-  ++ lib.optionals isEnd4 [
-    hyprland.nixosModules.default
+    # The Hyprland flake no longer ships a NixOS module (as of the Nov 2026
+    # update); programs.hyprland now comes from nixpkgs, with `package` below
+    # still pinned to the flake input's build.
   ];
 
   # Common desktop configuration
