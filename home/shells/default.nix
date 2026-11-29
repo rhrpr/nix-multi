@@ -1,6 +1,8 @@
 {
   config,
   pkgs,
+  lib,
+  isLinux ? false,
   ...
 }:
 let
@@ -45,6 +47,15 @@ let
     find = "fd";
     top = "btop";
   };
+  # Linuxbrew installs itself outside the Nix store (see modules/nixos/homebrew.nix)
+  # and nothing else puts it on PATH — source its shellenv if it's there.
+  linuxbrewShellenvSh = ''
+    if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+      eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    elif [ -x "$HOME/.linuxbrew/bin/brew" ]; then
+      eval "$("$HOME/.linuxbrew/bin/brew" shellenv)"
+    fi
+  '';
 in
 {
   # only works in bash/zsh
@@ -68,6 +79,8 @@ in
       PATH = "$PATH:$HOME/.rd/bin";
     };
     initContent = ''
+      ${lib.optionalString isLinux linuxbrewShellenvSh}
+
       # Local, untracked secrets (API keys, tokens) — never committed to git
       if [ -f "$HOME/.config/zsh/secrets.zsh" ]; then
         source "$HOME/.config/zsh/secrets.zsh"
@@ -113,6 +126,7 @@ in
   programs.bash = {
     enable = true;
     shellAliases = shellAliases;
+    initExtra = lib.optionalString isLinux linuxbrewShellenvSh;
   };
 
   programs.nushell = {

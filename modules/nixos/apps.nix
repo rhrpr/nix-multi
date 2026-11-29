@@ -13,9 +13,9 @@ let
   linuxGuiPkgNames = lib.unique (map (e: e.linuxNixPkg) guiAppEntries);
   linuxGuiPkgs = map (
     name:
-    lib.attrByPath (lib.splitString "." name) (
-      throw "modules/nixos/apps.nix: nixpkgs has no attribute `${name}` (declared as linuxNixPkg in modules/shared/homebrew-nix-apps.nix)"
-    ) pkgs
+    lib.attrByPath (lib.splitString "." name)
+      (throw "modules/nixos/apps.nix: nixpkgs has no attribute `${name}` (declared as linuxNixPkg in modules/shared/homebrew-nix-apps.nix)")
+      pkgs
   ) linuxGuiPkgNames;
 
   sockseek = pkgs.stdenvNoCC.mkDerivation rec {
@@ -68,52 +68,54 @@ in
   #
   ##########################################################################
 
-  environment.systemPackages = with pkgs; [
-    git
-    ripgrep
-    neovim
-    just # use Justfile to simplify nix-darwin's commands
-    devbox # a toolbox for developers
-    nodejs_latest
+  environment.systemPackages =
+    with pkgs;
+    [
+      git
+      ripgrep
+      neovim
+      just # use Justfile to simplify nix-darwin's commands
+      devbox # a toolbox for developers
+      nodejs_latest
 
-    # Core utilities
-    btop
-    cacert
-    coreutils
-    fastlane
-    ffmpeg
-    gallery-dl
-    gettext
-    gmp
-    gnumake
-    gnutls
-    htop
-    pciutils
-    jansson
-    libidn2
-    nettle
-    openssl
-    p11-kit
-    syncthing
-    terraform-ls
-    terraform
-    tmux
-    tree-sitter
-    unbound
-    yt-dlp
-  ]
-  # GUI applications that have Nix equivalents — generated from every
-  # cask/mas entry's linuxNixPkg in modules/shared/homebrew-nix-apps.nix.
-  ++ linuxGuiPkgs
-  ++ (with pkgs; [
-    # GUI apps with no Homebrew-cask counterpart in homebrew-nix-apps.nix —
-    # curated here directly instead.
-    chromium # FOSS build; kept alongside the google-chrome cask's Linux pick above rather than replacing it
-    gparted
-    karere # Maintained WhatsApp desktop client
-    sockseek
-    stemdeck
-  ]);
+      # Core utilities
+      btop
+      cacert
+      coreutils
+      fastlane
+      ffmpeg
+      gallery-dl
+      gettext
+      gmp
+      gnumake
+      gnutls
+      htop
+      pciutils
+      jansson
+      libidn2
+      nettle
+      openssl
+      p11-kit
+      syncthing
+      terraform-ls
+      terraform
+      tmux
+      tree-sitter
+      unbound
+      yt-dlp
+    ]
+    # GUI applications that have Nix equivalents — generated from every
+    # cask/mas entry's linuxNixPkg in modules/shared/homebrew-nix-apps.nix.
+    ++ linuxGuiPkgs
+    ++ (with pkgs; [
+      # GUI apps with no Homebrew-cask counterpart in homebrew-nix-apps.nix —
+      # curated here directly instead.
+      chromium # FOSS build; kept alongside the google-chrome cask's Linux pick above rather than replacing it
+      gparted
+      karere # Maintained WhatsApp desktop client
+      sockseek
+      stemdeck
+    ]);
   # Desktop profiles such as Omarchy provide their own editor launcher.
   environment.variables.EDITOR = lib.mkDefault "nano";
 

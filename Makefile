@@ -23,7 +23,8 @@ help:
 	@echo "  setup          - Apply a detected host"
 	@echo "  setup-macos    - Setup macOS with nix-darwin"
 	@echo "  setup-linux    - Setup Linux with NixOS"
-	@echo "  brew-linux-setup - Bootstrap Homebrew on Linux + brew bundle (apps from modules/shared/homebrew-apps.nix)"
+	@echo "  brew-linux-setup - Bootstrap Homebrew on Linux + brew bundle (apps from modules/shared/homebrew-nix-apps.nix)"
+	@echo "  brew-linux-sync  - Same as brew-linux-setup, then remove formulae no longer in the list"
 	@echo "  setup-vm       - Setup VM configuration"
 	@echo "  apply-libvirt  - Apply libvirt host configuration (requires rebuild)"
 	@echo ""
@@ -111,9 +112,15 @@ setup-linux: enable-flakes
 .PHONY: brew-linux-setup
 brew-linux-setup:
 	@echo "Bootstrapping Homebrew and running 'brew bundle' against /etc/Brewfile.linux..."
-	@echo "(Brewfile is generated from modules/shared/homebrew-apps.nix — run"
+	@echo "(Brewfile is generated from modules/shared/homebrew-nix-apps.nix — run"
 	@echo " 'make setup-linux' first after changing that list.)"
 	brew-linux-bundle
+
+.PHONY: brew-linux-sync
+brew-linux-sync:
+	@echo "Bootstrapping Homebrew, running 'brew bundle', then removing formulae"
+	@echo "no longer listed in /etc/Brewfile.linux..."
+	brew-linux-bundle --cleanup
 
 .PHONY: enable-flakes
 enable-flakes:

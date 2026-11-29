@@ -263,11 +263,11 @@ let
 
         [[on-window-detected]]
         if.app-id = ${tomlString app.bundleId}
-        ${lib.optionalString (
-          app.titleRegex != null
-        ) "if.window-title-regex-substring = ${tomlString app.titleRegex}\n"}run = [${
-          lib.optionalString app.floating "'layout floating', "
-        }'move-node-to-workspace ${app.space}']
+        ${
+          lib.optionalString (
+            app.titleRegex != null
+          ) "if.window-title-regex-substring = ${tomlString app.titleRegex}\n"
+        }run = [${lib.optionalString app.floating "'layout floating', "}'move-node-to-workspace ${app.space}']
       ''
     ) cfg.apps
   );

@@ -14,40 +14,41 @@
   # This module now focuses on importing the comprehensive libvirt host configuration
   # All libvirt, QEMU, GPU passthrough, and VM networking configuration is managed
   # declaratively through Nix in the libvirt-host.nix module.
-}
+  #
+  # Everything below is kept only as a backup/reference of the pre-libvirt-host.nix
+  # config (see docs/LIBVIRT-NIX-MANAGEMENT.md) — this module isn't imported anywhere.
 
   # Boot configuration for partial GPU passthrough
   boot = {
     # Enable IOMMU but allow host GPU usage
-    kernelParams =
-      [
-        "iommu=pt"
+    kernelParams = [
+      "iommu=pt"
 
-        # Enable NVIDIA features for sharing
-        "nvidia-drm.modeset=1"
-        "nvidia.NVreg_EnableGpuFirmware=0"
+      # Enable NVIDIA features for sharing
+      "nvidia-drm.modeset=1"
+      "nvidia.NVreg_EnableGpuFirmware=0"
 
-        # Enable SR-IOV and virtualization features
-        "pci=realloc"
-        "pcie_aspm=off"
+      # Enable SR-IOV and virtualization features
+      "pci=realloc"
+      "pcie_aspm=off"
 
-        # KVM optimizations
-        "kvm.ignore_msrs=1"
-        "kvm.report_ignored_msrs=0"
+      # KVM optimizations
+      "kvm.ignore_msrs=1"
+      "kvm.report_ignored_msrs=0"
 
-        # Hugepages for better VM performance
-        "default_hugepagesz=1G"
-        "hugepagesz=1G"
-        "hugepages=4" # 4GB of hugepages
-      ]
-      ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [
-        # Intel-specific IOMMU (x86_64 only)
-        "intel_iommu=on"
-      ]
-      ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-linux") [
-        # ARM64-specific virtualization parameters
-        "arm64.nopauth"
-      ];
+      # Hugepages for better VM performance
+      "default_hugepagesz=1G"
+      "hugepagesz=1G"
+      "hugepages=4" # 4GB of hugepages
+    ]
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [
+      # Intel-specific IOMMU (x86_64 only)
+      "intel_iommu=on"
+    ]
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-linux") [
+      # ARM64-specific virtualization parameters
+      "arm64.nopauth"
+    ];
 
     # Load required modules for partial passthrough
     initrd = {
@@ -59,20 +60,19 @@
     };
 
     # Enable KVM and GPU modules
-    kernelModules =
-      [
-        "vhost-net" # Network virtualization
-        "nvidia" # NVIDIA driver for host
-        "nvidia_drm" # NVIDIA DRM for display
-        "nvidia_modeset"
-        "nvidia_uvm" # Unified Memory for CUDA
-      ]
-      ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [
-        "kvm-intel" # Intel CPU virtualization (x86_64 only)
-      ]
-      ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-linux") [
-        "kvm" # Generic KVM for ARM64
-      ];
+    kernelModules = [
+      "vhost-net" # Network virtualization
+      "nvidia" # NVIDIA driver for host
+      "nvidia_drm" # NVIDIA DRM for display
+      "nvidia_modeset"
+      "nvidia_uvm" # Unified Memory for CUDA
+    ]
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [
+      "kvm-intel" # Intel CPU virtualization (x86_64 only)
+    ]
+    ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-linux") [
+      "kvm" # Generic KVM for ARM64
+    ];
 
     # Extra module options for partial sharing
     extraModprobeConfig = ''
@@ -129,7 +129,7 @@
     # QEMU utilities
     qemu # QEMU user tools
     qemu-utils # QEMU disk/image utilities
-    
+
     # VirtIO filesystem daemon for folder sharing
     virtiofsd # VirtIO filesystem daemon for virtiofs
 
@@ -157,7 +157,7 @@
     # VFIO tools
     pciutils # For lspci to identify devices
     usbutils # For lsusb
-    
+
     # Network tools for VM networking
     bridge-utils # Bridge utilities for VM networking
     dnsmasq # DHCP and DNS for VM networks
@@ -187,16 +187,16 @@
         "systemd-udev-settle.service"
         "nvidia-persistenced.service"
       ];
-      wants = [ 
-        "systemd-udev-settle.service" 
+      wants = [
+        "systemd-udev-settle.service"
         "libvirt-guests.service"
       ];
-      
+
       # Ensure default network is available
       postStart = ''
         # Wait for libvirtd to be ready
         sleep 2
-        
+
         # Create default network if it doesn't exist
         if ! ${pkgs.libvirt}/bin/virsh net-list --all | grep -q "default"; then
           ${pkgs.libvirt}/bin/virsh net-define ${pkgs.writeText "default-network.xml" ''
@@ -214,13 +214,13 @@
             </network>
           ''}
         fi
-        
+
         # Start default network
         ${pkgs.libvirt}/bin/virsh net-autostart default || true
         ${pkgs.libvirt}/bin/virsh net-start default || true
       '';
     };
-    
+
     # Service to create shared directories for VMs
     vm-setup = {
       description = "Setup VM shared directories and permissions";
@@ -233,12 +233,12 @@
         # Create shared memory directory for virtiofs
         mkdir -p /dev/shm
         chmod 1777 /dev/shm
-        
+
         # Create VM images directory
         mkdir -p /var/lib/libvirt/images
         chown qemu-libvirtd:libvirtd /var/lib/libvirt/images
         chmod 755 /var/lib/libvirt/images
-        
+
         # Create projects directory if it doesn't exist
         if [ ! -d /home/hrpr/projects ]; then
           mkdir -p /home/hrpr/projects
@@ -253,15 +253,15 @@
   users = {
     users.hrpr = {
       extraGroups = [
-        "libvirtd"     # LibVirt daemon access
-        "kvm"          # KVM device access
-        "input"        # Input devices passthrough
-        "disk"         # Disk management
-        "docker"       # Container GPU access
+        "libvirtd" # LibVirt daemon access
+        "kvm" # KVM device access
+        "input" # Input devices passthrough
+        "disk" # Disk management
+        "docker" # Container GPU access
         "qemu-libvirtd" # QEMU processes
       ];
     };
-    
+
     # Ensure required system users exist
     users.qemu-libvirtd = {
       isSystemUser = true;
@@ -270,11 +270,11 @@
       createHome = false;
       shell = pkgs.bash;
     };
-    
+
     # System groups
     groups = {
-      libvirtd = {};
-      qemu-libvirtd = {};
+      libvirtd = { };
+      qemu-libvirtd = { };
     };
   };
 

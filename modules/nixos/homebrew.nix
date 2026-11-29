@@ -50,12 +50,26 @@ let
 in
 {
   programs.nix-ld.enable = true;
+  # Broad default set — Linuxbrew bottles are built against glibc and link
+  # against whatever common shared libs their formula needs, which varies a
+  # lot. If a formula still fails at runtime with "cannot open shared object
+  # file", add the missing library here and `nixos-rebuild switch`.
   programs.nix-ld.libraries = with pkgs; [
     zlib
     openssl
     curl
     stdenv.cc.cc.lib
     glibc
+    gcc.cc.lib
+    ncurses
+    libffi
+    gmp
+    icu
+    expat
+    bzip2
+    xz
+    zstd
+    libxml2
   ];
 
   environment.etc."Brewfile.linux".source = brewfile;
@@ -63,6 +77,13 @@ in
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "brew-linux-bundle" ''
       set -euo pipefail
+
+      if [ "$EUID" -eq 0 ]; then
+        echo "Don't run brew-linux-bundle as root/sudo — Homebrew refuses to" >&2
+        echo "install itself as root, and installed formulae must stay owned" >&2
+        echo "by your user. Run it as yourself, without sudo." >&2
+        exit 1
+      fi
 
       if ! command -v brew >/dev/null 2>&1; then
         echo "Homebrew not found on PATH — installing (requires network + sudo)..."
@@ -78,6 +99,11 @@ in
 
       echo "Running: brew bundle --file=/etc/Brewfile.linux"
       brew bundle --file=/etc/Brewfile.linux
+
+      if [ "''${1:-}" = "--cleanup" ]; then
+        echo "Running: brew bundle cleanup --file=/etc/Brewfile.linux --force"
+        brew bundle cleanup --file=/etc/Brewfile.linux --force
+      fi
     '')
   ];
 }
