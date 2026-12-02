@@ -800,6 +800,14 @@
       note = "Window snapping/tiling is handled natively by the Linux desktop (Hyprland/KDE); no separate tool needed.";
     }
     {
+      name = "typewhisper/tap/typewhisper";
+      type = "cask";
+      platforms = [ "darwin" ];
+      linuxNixPkg = null;
+      desc = "Whisper-based dictation app";
+      note = "Custom tap (typewhisper/tap); grant Microphone + Accessibility permissions after install.";
+    }
+    {
       name = "transmission";
       type = "cask";
       platforms = [ "darwin" ];
