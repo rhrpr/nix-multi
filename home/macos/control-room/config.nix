@@ -211,7 +211,7 @@ _:
       other.name = "0Other";
     };
 
-    # Desks: pull apps beside the control room ("review desk", ctrl+alt+r).
+    # Desks: pull apps beside the control room (`control-room desk review`, etc.).
     desks = {
       review.pull = [ "chrome" ];
       research.pull = [
@@ -221,29 +221,6 @@ _:
       editor.pull = [ "code" ];
     };
 
-    hotkeys.desks = {
-      review = {
-        mods = [
-          "ctrl"
-          "alt"
-        ];
-        key = "r";
-      };
-      research = {
-        mods = [
-          "ctrl"
-          "alt"
-        ];
-        key = "e";
-      };
-    };
-
     boot.apps = [ ];
-
-    # Rephrase unmatched voice commands with the LM Studio model Hermes uses.
-    voice.llm = {
-      enable = true;
-      model = "qwen/qwen3.5-9b";
-    };
   };
 }

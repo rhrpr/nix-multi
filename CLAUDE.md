@@ -297,19 +297,19 @@ Edit `home/macos/hermes.nix` and rebuild.
 
 ## AI Control Room (macOS only)
 
-One-screen Herdr control room with voice (Hammerspoon + whisper.cpp), AeroSpace
-desktop layout and login bring-up. Full guide: `docs/CONTROL-ROOM.md`.
+One-screen Herdr control room with AeroSpace desktop layout and login
+bring-up. Dictation into any pane is handled separately by typewhispr, not
+by this module. Full guide: `docs/CONTROL-ROOM.md`.
 
 | File | Purpose |
 |------|---------|
 | `home/macos/control-room/default.nix` | Options (`programs.controlRoom`), packages, launchd boot agent |
-| `home/macos/control-room/config.nix` | This Mac's projects, apps, spaces, desks, hotkeys |
-| `home/macos/control-room/control_room.py` | `control-room` CLI (up/boot/status/dash/voice/desk/doctor) |
-| `home/macos/control-room/hammerspoon.lua` | Push-to-talk + hotkeys (`~/.hammerspoon/init.lua`) |
+| `home/macos/control-room/config.nix` | This Mac's projects, apps, spaces, desks |
+| `home/macos/control-room/control_room.py` | `control-room` CLI (up/boot/status/dash/desk/parse/doctor) |
 | `home/macos/aerospace.nix` | `~/.aerospace.toml`, app rules generated from `programs.controlRoom.apps` |
-| `modules/darwin/control-room.nix` | AeroSpace/Hammerspoon casks, reopen-windows defaults |
+| `modules/darwin/control-room.nix` | AeroSpace cask, reopen-windows defaults |
 
-Test voice routing offline: `control-room parse "approve nix claude"`.
+Test command routing offline: `control-room parse "approve nix claude"`.
 
 ## Troubleshooting
 

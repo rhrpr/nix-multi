@@ -30,9 +30,8 @@ one terminal owner per task.
 
 ## One-screen control room
 
-The Herdr runtime below is wrapped in a voice- and hotkey-driven control room
-(AeroSpace workspace `1AI`, Hammerspoon push-to-talk, login bring-up). See
-[CONTROL-ROOM.md](CONTROL-ROOM.md).
+The Herdr runtime below is wrapped in a one-screen control room (AeroSpace
+workspace `1AI`, login bring-up). See [CONTROL-ROOM.md](CONTROL-ROOM.md).
 
 ## Architecture
 
