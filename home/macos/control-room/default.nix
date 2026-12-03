@@ -1,14 +1,16 @@
 ##############################################################################
 #
-#  AI Control Room — one screen, many agents, voice-driven, reboot-proof.
+#  AI Control Room — one screen, many agents, reboot-proof.
 #
 #  Layers (each owned by exactly one tool):
 #    Herdr        terminal runtime: workspaces, panes, agent state, restore
-#    control-room glue CLI: declarative projects → Herdr panes, voice router,
-#                 HQ dashboard, desk layouts, login bring-up
+#    control-room glue CLI: declarative projects → Herdr panes, command
+#                 router, HQ dashboard, desk layouts, login bring-up
 #    AeroSpace    desktop tiling; workspace 1AI holds the control room window
-#    Hammerspoon  global hotkeys + push-to-talk (sox → whisper.cpp, on-device)
 #    launchd      runs `control-room boot` at login so everything comes back
+#
+#  Dictation is handled separately by typewhispr (see
+#  modules/shared/homebrew-nix-apps.nix), not by this module.
 #
 #  Values for this machine live in ./config.nix. See docs/CONTROL-ROOM.md.
 #
@@ -27,8 +29,8 @@ let
   home = config.home.homeDirectory;
   user = config.home.username;
 
-  # Where nix-darwin, Home Manager and Homebrew put binaries. launchd and
-  # Hammerspoon start with a minimal PATH, so spell it out.
+  # Where nix-darwin, Home Manager and Homebrew put binaries. launchd starts
+  # with a minimal PATH, so spell it out.
   systemPath = lib.concatStringsSep ":" [
     "${home}/.nix-profile/bin"
     "/etc/profiles/per-user/${user}/bin"
@@ -42,17 +44,12 @@ let
     "/sbin"
   ];
 
-  voiceDeps = lib.optionals cfg.voice.enable [
-    pkgs.sox
-    pkgs.whisper-cpp
-  ];
-
   controlRoom = pkgs.runCommand "control-room" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
     install -Dm755 ${./control_room.py} $out/libexec/control-room
     substituteInPlace $out/libexec/control-room \
       --replace-fail "#!/usr/bin/env python3" "#!${pkgs.python3}/bin/python3"
     makeWrapper $out/libexec/control-room $out/bin/control-room \
-      --prefix PATH : "${lib.makeBinPath voiceDeps}:${systemPath}"
+      --prefix PATH : "${systemPath}"
   '';
 
   crGemini = pkgs.writeShellScriptBin "cr-gemini" (builtins.readFile ./cr-gemini.sh);
@@ -155,18 +152,6 @@ let
     };
   };
 
-  hotkeyType = types.submodule {
-    options = {
-      mods = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-      };
-      key = mkOption { type = types.str; };
-    };
-  };
-
-  hk = mods: key: { inherit mods key; };
-
   spaceType = types.submodule {
     options = {
       name = mkOption { type = types.str; };
@@ -231,27 +216,9 @@ let
         daemons
         ;
     };
-    hotkeys = cfg.hotkeys;
     bin = {
       controlRoom = "${controlRoom}/bin/control-room";
       path = systemPath;
-    };
-    voice = {
-      inherit (cfg.voice)
-        enable
-        speak
-        model
-        language
-        dictateSubmit
-        ;
-      modelPath = "${home}/.local/share/control-room/models/ggml-${cfg.voice.model}.bin";
-      whisper = "${pkgs.whisper-cpp}/bin/whisper-cli";
-      downloader = "${pkgs.whisper-cpp}/bin/whisper-cpp-download-ggml-model";
-      sox = "${pkgs.sox}/bin/sox";
-      commandHotkeyLabel = lib.concatStringsSep "+" (
-        cfg.hotkeys.voiceCommand.mods ++ [ cfg.hotkeys.voiceCommand.key ]
-      );
-      llm = cfg.voice.llm;
     };
   };
 
@@ -274,7 +241,7 @@ let
 in
 {
   options.programs.controlRoom = {
-    enable = mkEnableOption "the AI control room (Herdr + AeroSpace + voice)";
+    enable = mkEnableOption "the AI control room (Herdr + AeroSpace)";
 
     herdrSession = mkOption {
       type = types.nullOr types.str;
@@ -351,7 +318,7 @@ in
     apps = mkOption {
       type = types.attrsOf appType;
       default = { };
-      description = "Desktop apps: AeroSpace placement, voice names and desk membership.";
+      description = "Desktop apps: AeroSpace placement, spoken names and desk membership.";
     };
 
     spaces = mkOption {
@@ -392,84 +359,7 @@ in
       };
       daemons = mkOption {
         type = types.listOf types.str;
-        default = [
-          "AeroSpace"
-          "Hammerspoon"
-        ];
-      };
-    };
-
-    hotkeys = {
-      voiceCommand = mkOption {
-        type = hotkeyType;
-        default = hk [ "ctrl" "alt" ] "space";
-        description = "Hold to speak a control-room command.";
-      };
-      voiceDictate = mkOption {
-        type = hotkeyType;
-        default = hk [ "ctrl" "alt" ] "d";
-        description = "Hold to dictate text into the focused window/pane.";
-      };
-      focusControlRoom = mkOption {
-        type = hotkeyType;
-        default = hk [ "ctrl" "alt" ] "a";
-      };
-      status = mkOption {
-        type = hotkeyType;
-        default = hk [ "ctrl" "alt" ] "s";
-      };
-      deskReset = mkOption {
-        type = hotkeyType;
-        default = hk [ "ctrl" "alt" ] "0";
-      };
-      desks = mkOption {
-        type = types.attrsOf hotkeyType;
-        default = { };
-      };
-    };
-
-    voice = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-      };
-      model = mkOption {
-        type = types.str;
-        default = "small.en";
-        description = "whisper.cpp model (tiny.en, base.en, small.en, medium.en, large-v3-turbo…).";
-      };
-      language = mkOption {
-        type = types.str;
-        default = "en";
-      };
-      speak = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Speak status answers aloud.";
-      };
-      dictateSubmit = mkOption {
-        type = types.bool;
-        default = false;
-        description = "Press Return after dictated text.";
-      };
-      llm = {
-        enable = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Ask a local OpenAI-compatible model to rephrase commands the grammar misses.";
-        };
-        url = mkOption {
-          type = types.str;
-          default = "http://localhost:1234/v1/chat/completions";
-        };
-        model = mkOption {
-          type = types.str;
-          default = "local";
-        };
-        timeout = mkOption {
-          type = types.int;
-          default = 12;
-        };
+        default = [ "AeroSpace" ];
       };
     };
 
@@ -492,12 +382,9 @@ in
       controlRoom
       crGemini
       attach
-    ]
-    ++ voiceDeps;
+    ];
 
     xdg.configFile."control-room/config.json".text = builtins.toJSON configJson;
-
-    home.file.".hammerspoon/init.lua".source = ./hammerspoon.lua;
 
     launchd.agents.control-room = lib.mkIf cfg.boot.enable {
       enable = true;
@@ -517,14 +404,13 @@ in
     };
 
     home.activation.controlRoomState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run mkdir -p "${home}/.local/state/control-room" "${home}/.local/share/control-room/models"
+      run mkdir -p "${home}/.local/state/control-room"
     '';
 
     home.shellAliases = {
       cr = "control-room";
       crs = "control-room status";
       cru = "control-room up";
-      crv = "control-room voice";
     };
   };
 }

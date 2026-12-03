@@ -621,11 +621,11 @@
       note = "CLI equivalent (ai.codex) already installed on both OSes via modules/*/ai-tools.nix.";
     }
     {
-      name = "cursor";
+      name = "grok-build-app";
       type = "cask";
       platforms = [ "darwin" ];
       linuxNixPkg = "code-cursor";
-      desc = "Cursor AI code editor";
+      desc = "Grok Build AI code editor (Homebrew rebrand of the Cursor cask)";
     }
     {
       name = "claude";
@@ -700,6 +700,14 @@
       linuxNixPkg = null;
       desc = "Github co-pilot app";
       note = "CLI equivalent (ai.copilot-cli) already installed on both OSes via modules/*/ai-tools.nix.";
+    }
+    {
+      name = "inmusic-software-center";
+      type = "cask";
+      platforms = [ "darwin" ];
+      linuxNixPkg = null;
+      desc = "inMusic Software Center (manages firmware/software for Akai, Alesis, M-Audio, Numark gear)";
+      note = "No Linux equivalent; inMusic provides no Linux build.";
     }
     {
       name = "iterm2";
@@ -798,6 +806,14 @@
       linuxNixPkg = null;
       desc = "OSS Window snapping for MacOS";
       note = "Window snapping/tiling is handled natively by the Linux desktop (Hyprland/KDE); no separate tool needed.";
+    }
+    {
+      name = "typewhisper/tap/typewhisper";
+      type = "cask";
+      platforms = [ "darwin" ];
+      linuxNixPkg = null;
+      desc = "Whisper-based dictation app";
+      note = "Custom tap (typewhisper/tap); grant Microphone + Accessibility permissions after install.";
     }
     {
       name = "transmission";
