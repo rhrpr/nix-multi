@@ -18,8 +18,8 @@
       config = {
         virtualisation = {
           darwin-builder = {
-            diskSize = 30 * 1024; # 30GB
-            memorySize = 6 * 1024; # 6GB
+            diskSize = 80 * 1024; # 80GB
+            memorySize = 8 * 1024; # 8GB
           };
           cores = 4;
         };
